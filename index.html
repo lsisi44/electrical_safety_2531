@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>低压电气 · 安全测评 | 电气2531班</title>
+    <!-- 引入 SheetJS (XLSX) 用于导出 Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f2fc 0%, #d4e4f7 100%);
+            min-height: 100vh;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 主容器：两侧布局 */
+        .exam-container {
+            max-width: 1600px;
+            width: 100%;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧答题区 (70%) */
+        .question-panel {
+            flex: 2.5;
+            min-width: 650px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(4px);
+            background-color: #ffffffda;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px -10px #1e3a8a33, 0 4px 12px #0b2b5c1a;
+            padding: 32px 36px;
+            border: 1px solid #bdd3f0;
+        }
+
+        /* 右侧排名板 (30%) */
+        .rank-panel {
+            flex: 1;
+            min-width: 280px;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 30px -8px #13294e33;
+            padding: 24px 18px;
+            border: 1px solid #a0c0e8;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* 头部信息 */
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #2065c0;
+            padding-bottom: 16px;
+        }
+        .header-title h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #103f7e;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #103f7e, #2b6ed7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .badge {
+            background: #1e4f9c;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #ffffff90;
+        }
+        .timer-box {
+            margin-left: auto;
+            background: #0a2b5c;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 0 #051a38;
+            letter-spacing: 2px;
+        }
+        .timer-box.time-warning {
+            background: #b02b2b;
+        }
+
+        /* 登录层 */
+        .login-overlay {
+            background: #ffffffed;
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid #3f8cff;
+            box-shadow: 0 20px 30px #103f7e33;
+        }
+        .login-input {
+            border: 2px solid #bed7ff;
+            border-radius: 60px;
+            padding: 18px 28px;
+            font-size: 1.3rem;
+            width: 80%;
+            max-width: 400px;
+            margin: 30px 0 20px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .login-input:focus {
+            border-color: #1e4f9c;
+            box-shadow: 0 0 0 3px #8bb5ff;
+        }
+        .btn-primary {
+            background: #1e4f9c;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 16px 42px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0b2b5c;
+            transition: 0.1s ease;
+            border: 1px solid #6d9eff;
+        }
+        .btn-primary:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #0b2b5c;
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            transform: none;
+            box-shadow: 0 4px 0 #0b2b5c;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #eef4ff;
+            border: 2px solid #2065c0;
+            color: #103f7e;
+            font-weight: 500;
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.1s;
+        }
+        .btn-secondary:hover {
+            background: #d4e4f7;
+        }
+        .btn-small {
+            background: #d4e4f7;
+            border: 1px solid #2065c0;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 8px;
+            justify-content: center;
+        }
+
+        /* 试题布局 */
+        .question-item {
+            background: #f4f9ff;
+            border-radius: 24px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            border-left: 8px solid #2065c0;
+            box-shadow: 0 4px 12px #acc4e6;
+        }
+        .q-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #0b2b5c;
+            margin-bottom: 12px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: white;
+            padding: 8px 22px;
+            border-radius: 40px;
+            border: 1px solid #bed0f0;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option-item:hover {
+            background: #dae9ff;
+            border-color: #1e4f9c;
+        }
+        .option-item input {
+            width: 18px;
+            height: 18px;
+            accent-color: #1e4f9c;
+        }
+
+        .true-false {
+            display: flex;
+            gap: 30px;
+            background: white;
+            padding: 10px 22px;
+            border-radius: 40px;
+        }
+
+        .answer-feedback {
+            margin-top: 14px;
+            padding: 14px 18px;
+            background: #e1edff;
+            border-radius: 28px;
+            border-left: 6px solid #103f7e;
+            font-size: 0.95rem;
+        }
+        .correct-badge {
+            color: #017e3e;
+            font-weight: 700;
+        }
+        .wrong-badge {
+            color: #b02b2b;
+            font-weight: 700;
+        }
+
+        .submit-area {
+            margin-top: 36px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .score-box {
+            background: #103f7e;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-size: 2rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .best-score {
+            background: #0b4d2e;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-left: 16px;
+        }
+
+        .rank-list {
+            margin-top: 20px;
+            list-style: none;
+        }
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #c9ddfc;
+            font-weight: 500;
+            background: #f6faff;
+            border-radius: 30px;
+            margin: 6px 0;
+        }
+        .rank-first {
+            background: #ffecbb;
+            border-left: 6px solid #c29b2e;
+        }
+
+        .pass-msg {
+            background: #017e3e20;
+            border-radius: 40px;
+            padding: 16px;
+            font-size: 1.3rem;
+            color: #01703a;
+            font-weight: 600;
+        }
+        .fail-msg {
+            background: #b02b2b20;
+            border-radius: 40px;
+            padding: 16px;
+            font-size: 1.3rem;
+            color: #a12525;
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: 20px;
+            color: #4e6e9e;
+            text-align: center;
+        }
+        .elec-icon {
+            font-size: 1.8rem;
+            filter: drop-shadow(2px 4px 4px #1e3a8a55);
+        }
+        .highlight {
+            font-weight: 700;
+            color: #103f7e;
+        }
+    </style>
+</head>
+<body>
+<div class="exam-container" id="app">
+    <!-- 左侧主区域：动态渲染 -->
+    <div class="question-panel" v-if="!loggedIn">
+        <div class="login-overlay">
+            <span class="elec-icon">⚡🔧</span>
+            <h2 style="color:#103f7e;">低压电气控制 · 安全准入</h2>
+            <p style="margin:16px; color:#2b4f7c;">电气2531班 · 40题全客观</p>
+            <input class="login-input" type="text" v-model="loginName" placeholder="输入姓名" @keyup.enter="login">
+            <div>
+                <button class="btn-primary" @click="login">进入实训考场</button>
+            </div>
+            <p style="margin-top:24px; color:#5c74a4;">⏱️ 40分钟 · 最多3次提交 · 记录最高分</p>
+        </div>
+    </div>
+
+    <div class="question-panel" v-else>
+        <!-- 头部 -->
+        <div class="header-title">
+            <h1>⚡ 安全用电测评</h1>
+            <span class="badge">电气2531班</span>
+            <span class="badge">提交: {{ submitCount }}/3</span>
+            <span class="badge" v-if="bestScoreThisSession > 0">最高: {{ bestScoreThisSession }}</span>
+            <div class="timer-box" :class="{'time-warning': minutes<5}">{{ formatTime }}</div>
+        </div>
+
+        <!-- 学生信息 & 快捷导出 -->
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; background: #ddecff; padding: 12px 24px; border-radius: 40px; flex-wrap: wrap; align-items: center;">
+            <span><strong>考生：</strong>{{ currentStudent }}</span>
+            <span><strong>当前状态：</strong> 
+                <span v-if="submitted && score >= 60" class="pass-msg" style="padding:0;">✅ 通过</span>
+                <span v-else-if="submitted && score < 60" class="fail-msg" style="padding:0;">❌ 未通过</span>
+                <span v-else>📝 作答中</span>
+            </span>
+            <div class="export-buttons" v-if="submitted">
+                <button class="btn-secondary" @click="exportMyPaper">📄 导出我的试卷</button>
+            </div>
+        </div>
+
+        <!-- 全局导出工具 -->
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 20px;">
+            <button class="btn-secondary" @click="exportAllPapers">📦 批量导出全部最高分试卷</button>
+            <button class="btn-secondary" @click="exportScores">📊 导出成绩汇总表 (Excel)</button>
+        </div>
+
+        <!-- 题目列表 (40题，全部单选/判断) -->
+        <div v-for="(q, idx) in questions" :key="q.id" class="question-item">
+            <div class="q-title">{{ idx+1 }}. {{ q.text }} <span v-if="q.type==='tf'">(判断)</span><span v-else>(单选)</span></div>
+            
+            <!-- 单选题 -->
+            <div v-if="q.type==='single'" class="options">
+                <label v-for="opt in q.options" :key="opt" class="option-item">
+                    <input type="radio" :name="'q'+q.id" :value="opt" v-model="answers[q.id]" :disabled="submitted">
+                    <span>{{ opt }}</span>
+                </label>
+            </div>
+
+            <!-- 判断题 -->
+            <div v-if="q.type==='tf'" class="true-false">
+                <label class="option-item"><input type="radio" :name="'q'+q.id" value="✓" v-model="answers[q.id]" :disabled="submitted"> 正确</label>
+                <label class="option-item"><input type="radio" :name="'q'+q.id" value="✗" v-model="answers[q.id]" :disabled="submitted"> 错误</label>
+            </div>
+
+            <!-- 提交后显示对错/正确答案 -->
+            <div v-if="submitted" class="answer-feedback">
+                <span :class="isAnswerCorrect(q) ? 'correct-badge' : 'wrong-badge'">
+                    {{ isAnswerCorrect(q) ? '✔ 正确' : '✘ 错误' }}
+                </span>
+                &nbsp;&nbsp; 正确答案：{{ formatCorrect(q) }}
+            </div>
+        </div>
+
+        <!-- 提交按钮 / 重试 / 分数显示 -->
+        <div class="submit-area" v-if="!submitted">
+            <button class="btn-primary" @click="submitPaper" :disabled="submitCount>=3 || timeOver">提交答案 (本次得分将记录)</button>
+            <span v-if="submitCount>=3" style="color:#b02b2b;">⚠️ 三次提交已用完</span>
+            <span v-if="timeOver" style="color:#b02b2b;">⏰ 时间到，无法提交</span>
+        </div>
+        <div v-if="submitted">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div class="score-box">本次得分: {{ score }} / 100</div>
+                <div class="best-score">⚡ 你的最高分: {{ bestScoreThisSession }}</div>
+            </div>
+            <div :class="bestScoreThisSession >= 60 ? 'pass-msg' : 'fail-msg'" style="margin:20px 0;">
+                {{ bestScoreThisSession >= 60 ? '🎉 恭喜你，获得进入实训场开始实训的资格！' : '😓 很遗憾，你需要再努力一点！' }}
+            </div>
+            <button class="btn-secondary" @click="resetExam" v-if="submitCount < 3 && !timeOver">再次作答 (剩余{{ 3-submitCount }}次)</button>
+            <button class="btn-secondary" @click="logout">退出账号</button>
+        </div>
+        <footer>—— 低压电气 · 安全第一 ——</footer>
+    </div>
+
+    <!-- 右侧排名面板 -->
+    <div class="rank-panel" v-if="loggedIn">
+        <div style="display:flex; gap:8px; align-items: center; border-bottom:2px solid #2065c0; padding-bottom:12px; flex-wrap: wrap;">
+            <span class="elec-icon">📋</span>
+            <h2 style="color:#0f3e79;">成绩排行</h2>
+            <span class="badge" style="background:#29599f;">通过名单</span>
+        </div>
+        <ul class="rank-list">
+            <li v-for="(s, i) in sortedRanks" :key="s.name" class="rank-item" :class="{ 'rank-first': i===0 }">
+                <span>{{ i+1 }}. {{ s.name }}</span>
+                <span style="font-weight:700; background:#2065c0; color:white; padding:2px 16px; border-radius: 40px;">{{ s.score }}分</span>
+            </li>
+            <li v-if="sortedRanks.length===0" style="text-align:center; color:#7f99cc;">暂无通过者</li>
+        </ul>
+        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-small" @click="exportScores">📥 导出成绩Excel</button>
+            <button class="btn-small" @click="exportAllPapers">📄 批量导出试卷</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+<script>
+(function() {
+    // 生成40题：28道单选(2.5分) + 12道判断(2.5分)  总分 28*2.5=70, 12*2.5=30 =>100分
+    // 为简便，每道题分值设为2.5，最后计算总和 (满分40*2.5=100)
+    const questions = [];
+    let id = 1;
+
+    // 28道单选题 (基于原知识点扩充)
+    const singleTopics = [
+        { text: '1. 下列哪种触电方式对人体的危害最大？', options: ['A. 单相触电','B. 两相触电','C. 跨步电压触电','D. 静电触电'], correct: 'B. 两相触电' },
+        { text: '2. 当发现有人触电时，第一步应做什么？', options: ['A. 立即用手拉','B. 立即拨打120','C. 立即切断电源','D. 人工呼吸'], correct: 'C. 立即切断电源' },
+        { text: '3. 下列哪项不属于电伤的表现？', options: ['A. 电弧烧伤','B. 皮肤金属化','C. 心跳骤停','D. 电烙印'], correct: 'C. 心跳骤停' },
+        { text: '4. 电气火灾最不适合使用的灭火器是？', options: ['A. 干粉','B. 二氧化碳','C. 泡沫','D. 四氯化碳'], correct: 'C. 泡沫' },
+        { text: '5. 下列哪种属于自动控制电器？', options: ['A. 按钮','B. 熔断器','C. 交流接触器','D. 断路器'], correct: 'C. 交流接触器' },
+        { text: '6. 接线正确顺序是？', options: ['A. 先控制后主路','B. 先主路后控制','C. 先接地线','D. 任意'], correct: 'B. 先主路后控制' },
+        { text: '7. 不是触电急救正确做法的是？', options: ['A. 木棍挑电线','B. 直接用手拉','C. 切断电源','D. 拨打120'], correct: 'B. 直接用手拉' },
+        { text: '8. 过负荷是指？', options: ['A. 电压过高','B. 电流超过载流量','C. 电阻过大','D. 短路'], correct: 'B. 电流超过载流量' },
+        { text: '9. 不是安全用电预防措施的是？', options: ['A. 湿布擦插座','B. 定期查线路','C. 不乱拉线','D. 不用破损线'], correct: 'A. 湿布擦插座' },
+        { text: '10. 实训操作第一步？', options: ['A. 通电','B. 检查设备','C. 穿戴劳保','D. 准备工具'], correct: 'C. 穿戴劳保' },
+        { text: '11. 单相电击的电压一般为？', options: ['A. 380V','B. 220V','C. 36V','D. 110V'], correct: 'B. 220V' },
+        { text: '12. 接地电阻过大会导致？', options: ['A. 短路','B. 漏电','C. 接触电阻过大火灾','D. 电压升高'], correct: 'C. 接触电阻过大火灾' },
+        { text: '13. 下列哪种不是安全电压？', options: ['A. 42V','B. 36V','C. 24V','D. 220V'], correct: 'D. 220V' },
+        { text: '14. 配电箱中用于短路保护的电器是？', options: ['A. 接触器','B. 熔断器','C. 按钮','D. 指示灯'], correct: 'B. 熔断器' },
+        { text: '15. 触电者心跳停止应立刻？', options: ['A. 打强心针','B. 心肺复苏','C. 泼水','D. 等医生'], correct: 'B. 心肺复苏' },
+        { text: '16. “先死后活”接线原则指？', options: ['A. 先接主电路','B. 先接地线','C. 先接控制','D. 先接零线'], correct: 'A. 先接主电路' },
+        { text: '17. 绝缘手套的作用是？', options: ['A. 防尘','B. 防触电','C. 防滑','D. 防砸'], correct: 'B. 防触电' },
+        { text: '18. 万用表使用前应先？', options: ['A. 调零','B. 选量程','C. 接表笔','D. 以上都是'], correct: 'D. 以上都是' },
+        { text: '19. 下列哪种环境触电风险最大？', options: ['A. 干燥木地板','B. 水泥地有水','C. 橡胶垫','D. 瓷砖'], correct: 'B. 水泥地有水' },
+        { text: '20. 跨步电压触电应如何逃离？', options: ['A. 大步跑','B. 小步挪','C. 跳离','D. 单脚跳'], correct: 'D. 单脚跳' },
+        { text: '21. 电气设备冒烟首先？', options: ['A. 用水浇','B. 切断电源','C. 用布盖','D. 报警'], correct: 'B. 切断电源' },
+        { text: '22. 低压电气设备指电压？', options: ['A. ≤1000V AC','B. ≤380V','C. ≤36V','D. ≤220V'], correct: 'A. ≤1000V AC' },
+        { text: '23. 接触器线圈烧毁可能原因是？', options: ['A. 电压过低','B. 电压过高','C. 频繁启停','D. 以上都是'], correct: 'D. 以上都是' },
+        { text: '24. 下列哪个不是控制电器？', options: ['A. 按钮','B. 行程开关','C. 电动机','D. 继电器'], correct: 'C. 电动机' },
+        { text: '25. 漏电保护器的作用是？', options: ['A. 防短路','B. 防过载','C. 防触电','D. 防雷'], correct: 'C. 防触电' },
+        { text: '26. 检修设备时应首先？', options: ['A. 断电挂牌','B. 拆线','C. 测量','D. 合闸测试'], correct: 'A. 断电挂牌' },
+        { text: '27. 下列哪种灭火器不能用于电气火灾？', options: ['A. 干粉','B. 二氧化碳','C. 泡沫','D. 1211'], correct: 'C. 泡沫' },
+        { text: '28. 安全标识“禁止合闸”属于？', options: ['A. 警告','B. 禁止','C. 指令','D. 提示'], correct: 'B. 禁止' }
+    ];
+    singleTopics.forEach(t => {
+        questions.push({ id: id++, type: 'single', text: t.text, options: t.options, correct: t.correct, points: 2.5 });
+    });
+
+    // 12道判断题
+    const tfTopics = [
+        { text: '29. 两相触电比单相触电更危险。', correct: '✓' },
+        { text: '30. 发现有人触电可以直接用手拉他。', correct: '✗' },
+        { text: '31. 电气火灾可以用水扑灭。', correct: '✗' },
+        { text: '32. 接触器属于自动控制电器。', correct: '✓' },
+        { text: '33. 接线应遵循“先死后活，先主后控”。', correct: '✓' },
+        { text: '34. 漏电不会引发火灾。', correct: '✗' },
+        { text: '35. 跨步电压发生在高压线断落地面时。', correct: '✓' },
+        { text: '36. 电气设备冒烟应立即用水冲洗。', correct: '✗' },
+        { text: '37. 熔断器用于过载和短路保护。', correct: '✓' },
+        { text: '38. 电动机是所有电力拖动设备的核心。', correct: '✓' },
+        { text: '39. 安全电压是指36V以下。', correct: '✓' },
+        { text: '40. 接线时可以带电操作。', correct: '✗' }
+    ];
+    tfTopics.forEach(t => {
+        questions.push({ id: id++, type: 'tf', text: t.text, correct: t.correct, points: 2.5 });
+    });
+
+    new Vue({
+        el: '#app',
+        data: {
+            loggedIn: false,
+            loginName: '',
+            currentStudent: '',
+            submitCount: 0,
+            submitted: false,
+            timeOver: false,
+            minutes: 40,
+            seconds: 0,
+            timerInterval: null,
+            answers: {},          // 存储所有题目答案 (包括判断)
+            score: 0,
+            bestScoreThisSession: 0,    // 当前登录期间的最高分 (多次提交)
+            questions: questions,
+            rankList: [],         // {name, score} 全局最高分
+            bestPapers: {}        // { studentName: { name, score, answers } }
+        },
+        computed: {
+            formatTime() {
+                return `${this.minutes.toString().padStart(2,'0')}:${this.seconds.toString().padStart(2,'0')}`;
+            },
+            sortedRanks() {
+                return this.rankList.filter(r => r.score >= 60).sort((a,b) => b.score - a.score);
+            }
+        },
+        methods: {
+            login() {
+                if (!this.loginName.trim()) { alert('请输入姓名'); return; }
+                this.currentStudent = this.loginName.trim();
+                this.loggedIn = true;
+                this.startTimer();
+                this.loadRankFromStorage();
+                this.loadBestPapers();
+                this.resetExamState();
+                this.bestScoreThisSession = 0;  // 重置本次会话最高分
+            },
+            startTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.minutes = 40; this.seconds = 0; this.timeOver = false;
+                this.timerInterval = setInterval(() => {
+                    if (this.timeOver) return;
+                    if (this.minutes === 0 && this.seconds === 0) {
+                        this.timeOver = true;
+                        this.submitted = true;  // 强制结束
+                        clearInterval(this.timerInterval);
+                    } else {
+                        if (this.seconds === 0) {
+                            this.minutes--;
+                            this.seconds = 59;
+                        } else {
+                            this.seconds--;
+                        }
+                    }
+                }, 1000);
+            },
+            resetExamState() {
+                this.answers = {};
+                this.submitted = false;
+                this.score = 0;
+            },
+            isAnswerCorrect(q) {
+                return this.answers[q.id] === q.correct;
+            },
+            formatCorrect(q) {
+                return q.correct;
+            },
+            // 计算本次得分
+            computeScore() {
+                let total = 0;
+                for (let q of this.questions) {
+                    if (this.answers[q.id] === q.correct) total += q.points;
+                }
+                return Math.round(total * 10) / 10; // 保留一位小数
+            },
+            submitPaper() {
+                if (this.submitCount >= 3) { alert('提交次数已达上限'); return; }
+                if (this.timeOver) { alert('考试时间结束'); return; }
+                let currentScore = this.computeScore();
+                this.score = currentScore;
+                this.submitted = true;
+                this.submitCount++;
+
+                // 更新本次会话最高分
+                if (currentScore > this.bestScoreThisSession) {
+                    this.bestScoreThisSession = currentScore;
+                }
+
+                // 更新全局排名 (只保留历史最高分)
+                let existing = this.rankList.find(r => r.name === this.currentStudent);
+                if (!existing) {
+                    this.rankList.push({ name: this.currentStudent, score: currentScore });
+                } else if (currentScore > existing.score) {
+                    existing.score = currentScore;
+                }
+
+                // 更新bestPapers (只保留最高分试卷)
+                let best = this.bestPapers[this.currentStudent];
+                if (!best || currentScore > best.score) {
+                    this.bestPapers[this.currentStudent] = {
+                        name: this.currentStudent,
+                        score: currentScore,
+                        answers: { ...this.answers }
+                    };
+                }
+
+                this.saveRankToStorage();
+                this.saveBestPapers();
+            },
+            resetExam() {
+                if (this.submitCount >= 3) { alert('次数已用完'); return; }
+                this.submitted = false;
+                this.answers = {};
+            },
+            logout() {
+                this.loggedIn = false;
+                this.loginName = '';
+                clearInterval(this.timerInterval);
+            },
+
+            // 存储与加载
+            saveRankToStorage() {
+                localStorage.setItem('electrical_rank_40', JSON.stringify(this.rankList));
+            },
+            loadRankFromStorage() {
+                let stored = localStorage.getItem('electrical_rank_40');
+                if (stored) this.rankList = JSON.parse(stored);
+            },
+            saveBestPapers() {
+                localStorage.setItem('electrical_bestPapers_40', JSON.stringify(this.bestPapers));
+            },
+            loadBestPapers() {
+                let stored = localStorage.getItem('electrical_bestPapers_40');
+                if (stored) this.bestPapers = JSON.parse(stored);
+            },
+
+            // 导出我的试卷 (最高分那次)
+            exportMyPaper() {
+                let paper = this.bestPapers[this.currentStudent];
+                if (!paper) { alert('没有找到试卷记录'); return; }
+                this.downloadPaperAsTxt(paper);
+            },
+            // 批量导出所有最高分试卷
+            exportAllPapers() {
+                let entries = Object.entries(this.bestPapers);
+                if (entries.length === 0) { alert('暂无任何试卷记录'); return; }
+                let content = '';
+                for (let [name, paper] of entries) {
+                    content += `========== ${name} 的试卷 (最高分:${paper.score}) ==========\n`;
+                    for (let q of this.questions) {
+                        let userAns = paper.answers[q.id] || '(未答)';
+                        let correct = q.correct;
+                        let mark = (userAns === correct) ? '✓' : '✗';
+                        content += `Q${q.id}: ${userAns}  (正确:${correct}) ${mark}\n`;
+                    }
+                    content += '\n\n';
+                }
+                this.downloadFile('所有学生最高分试卷.txt', content);
+            },
+            downloadPaperAsTxt(paper) {
+                let name = paper.name;
+                let content = `==== ${name} 的答卷 (最高分:${paper.score}) ====\n`;
+                for (let q of this.questions) {
+                    let userAns = paper.answers[q.id] || '(未答)';
+                    let correct = q.correct;
+                    let mark = (userAns === correct) ? '✓' : '✗';
+                    content += `Q${q.id}: ${userAns}  (正确:${correct}) ${mark}\n`;
+                }
+                this.downloadFile(`${name}_试卷.txt`, content);
+            },
+            downloadFile(filename, text) {
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            },
+            // 导出成绩Excel
+            exportScores() {
+                let data = [['姓名', '最高分', '是否通过(≥60)']];
+                for (let r of this.rankList) {
+                    data.push([r.name, r.score, r.score >= 60 ? '是' : '否']);
+                }
+                if (data.length === 1) data.push(['暂无数据', '', '']);
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, '成绩汇总');
+                XLSX.writeFile(wb, `电气2531班安全测评成绩.xlsx`);
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>
